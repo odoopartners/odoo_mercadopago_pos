@@ -59,7 +59,7 @@ class PosMercadoPagoWebhook(http.Controller):
             _logger.warning('POST message received with no or malformed "external_reference" key: %s', external_reference)
             return http.Response(status=400)
 
-        session_id, payment_method_id, _ = match.groups()
+        session_id, payment_method_id, pos_order_uuid = match.groups()
 
         pos_session_sudo = request.env['pos.session'].sudo().browse(int(session_id))
         if not pos_session_sudo or pos_session_sudo.state != 'opened':
@@ -86,7 +86,11 @@ class PosMercadoPagoWebhook(http.Controller):
 
         # Notify the frontend that we received a message from Mercado Pago
         pos_session_sudo.config_id._notify('MERCADO_PAGO_LATEST_MESSAGE', {
-            'config_id': pos_session_sudo.config_id.id
+            'config_id': pos_session_sudo.config_id.id,
+            # Required by the core POS handler (odoo/odoo#303302): without both keys
+            # the notification is silently ignored and the payment line hangs.
+            'payment_method_id': payment_method_sudo.id,
+            'pos_order_uuid': pos_order_uuid,
         })
 
         # Acknowledge Mercado Pago message
