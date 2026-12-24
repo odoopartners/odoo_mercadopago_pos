@@ -1,0 +1,50 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pos_mercado_pago_smart
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: Spanish (Latin America)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es_419\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pos_mercado_pago_smart
+#. odoo-python
+#: code:addons/pos_mercado_pago_smart/models/pos_payment_method.py:0
+#, python-format
+msgid "The Mercado Pago terminal still has a previous charge waiting, so it does not accept a new one.\n\nWhat to do: cancel the pending charge on the terminal, then charge again from the till. If nobody cancels it, it expires by itself after 15 minutes.\n\nIf the customer already paid on the terminal, do not charge again: check the payment first."
+msgstr "El terminal de Mercado Pago tiene un cobro anterior pendiente y por eso no acepta uno nuevo.\n\nQué hacer: cancelar en el terminal el cobro pendiente y volver a cobrar desde la caja. Si nadie lo cancela, vence solo a los 15 minutos.\n\nSi el cliente ya pagó en el terminal, no volver a cobrar: revisar primero el pago."
+
+#. module: pos_mercado_pago_smart
+#. odoo-python
+#: code:addons/pos_mercado_pago_smart/models/pos_payment_method.py:0
+#, python-format
+msgid "Mercado Pago does not accept this amount. Check that the amount to charge is greater than zero."
+msgstr "Mercado Pago no acepta este monto. Revisar que el monto a cobrar sea mayor que cero."
+
+#. module: pos_mercado_pago_smart
+#. odoo-python
+#: code:addons/pos_mercado_pago_smart/models/pos_payment_method.py:0
+#, python-format
+msgid "Mercado Pago does not recognize this terminal for this account. Charge with another payment method and notify the administrator."
+msgstr "Mercado Pago no reconoce este terminal para esta cuenta. Cobrar con otro medio de pago y avisar al administrador."
+
+#. module: pos_mercado_pago_smart
+#. odoo-python
+#: code:addons/pos_mercado_pago_smart/models/pos_payment_method.py:0
+#, python-format
+msgid "Mercado Pago did not respond correctly. Wait a few seconds and try again."
+msgstr "Mercado Pago no respondió correctamente. Esperar unos segundos y volver a intentar."
+
+#. module: pos_mercado_pago_smart
+#. odoo-python
+#: code:addons/pos_mercado_pago_smart/models/pos_payment_method.py:0
+#, python-format
+msgid "%(message)s\n\n(Mercado Pago code: %(code)s)"
+msgstr "%(message)s\n\n(Código de Mercado Pago: %(code)s)"
