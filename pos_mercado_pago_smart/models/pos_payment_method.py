@@ -224,14 +224,52 @@ class PosPaymentMethod(models.Model):
         else:
             raise UserError(_("Please verify your production user token as it was rejected"))
 
-    @staticmethod
-    def mp_catch_smart_pago_errors(json_data):
+    def _mp_smart_error_message(self, code, error):
+        """Return a clear, translated message for the Mercado Pago errors a cashier can act on.
+
+        Mercado Pago answers in English with technical codes; the cashier needs to know
+        what happened and what to do. Unknown codes return False and keep the raw message.
+        """
+        details = error.get('details') or []
+        if code in ('already_queued_order_on_terminal', 'already_queued_order_for_terminal'):
+            return self.env._(
+                "The Mercado Pago terminal still has a previous charge waiting, "
+                "so it does not accept a new one.\n\n"
+                "What to do: cancel the pending charge on the terminal, then charge again "
+                "from the till. If nobody cancels it, it expires by itself after 15 minutes.\n\n"
+                "If the customer already paid on the terminal, do not charge again: "
+                "check the payment first."
+            )
+        if code == 'property_value' and any('amount' in str(detail) for detail in details):
+            return self.env._(
+                "Mercado Pago does not accept this amount. "
+                "Check that the amount to charge is greater than zero."
+            )
+        if code == 'forbidden_checking_device_owner':
+            return self.env._(
+                "Mercado Pago does not recognize this terminal for this account. "
+                "Charge with another payment method and notify the administrator."
+            )
+        if code == 'internal_server_error':
+            return self.env._(
+                "Mercado Pago did not respond correctly. "
+                "Wait a few seconds and try again."
+            )
+        return False
+
+    def mp_catch_smart_pago_errors(self, json_data):
         error_messages = []
         for error in json_data['errors']:
             code = error.get('code', 'Sin código')
             message = error.get('message', 'Sin mensaje')
             details = "\n".join(error.get('details', []))
-            error_messages.append(f"Código: {code}\nMensaje: {message}\nDetalles:\n{details}")
+            clear_message = self._mp_smart_error_message(code, error)
+            if clear_message:
+                error_messages.append(
+                    self.env._("%(message)s\n\n(Mercado Pago code: %(code)s)", message=clear_message, code=code)
+                )
+            else:
+                error_messages.append(f"Código: {code}\nMensaje: {message}\nDetalles:\n{details}")
 
         error_message_string = "\n\n".join(error_messages)
         return error_message_string
